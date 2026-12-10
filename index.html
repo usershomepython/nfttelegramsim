@@ -1415,6 +1415,39 @@ function renderGiftCard(g, onClick, badgeTxt = null, showLoc = false, rightFoote
   const patHtml = patImg ? `<div class="nft-pat img-pat" style="background-image:url('${patImg}')"></div>` : `<div class="nft-pat">${(pat + " ").repeat(12)}</div>`;
   return `<div class="nft-card" onclick="${onClick}"><div class="nft-art" style="background:radial-gradient(circle at 50% 45%,${c1},${c2});">${patHtml}<div class="nft-num num">${badgeTxt || ('#' + g.num)}</div><div class="nft-rare">${g.backdrop_r || "1.5%"}</div><div class="nft-ver">${g.model || "Original"}</div>${locBadge}${art}</div><div class="nft-title">${g.title}</div><div class="nft-meta">${g.model || "Original"} · ${g.backdrop || "Cobalt"}</div><div class="row" style="margin-top:2px;"><span class="num" style="font-weight:900;font-size:12.5px;color:var(--green);">${leftFooter || fmtUsd(g.price)}</span><span class="num" style="font-size:10px;color:var(--gold);font-weight:800;">${rightFooter || `${fmtInt(stars)} ★`}</span></div></div>`;
 }
+function isRegularRealGift(g) {
+  if (!g) return false;
+  const t = String(g.title || "").trim();
+  return /^Telegram Gift\b/i.test(t) || /^Подарок\s*#?\d*$/i.test(t) || (!!g.kind && g.kind !== "unique");
+}
+function purgeRegularTgGifts() {
+  if (!Array.isArray(state.deletedRealIds)) state.deletedRealIds = [];
+  const delSet = new Set(state.deletedRealIds);
+  let removed = 0;
+  state.gifts = state.gifts.filter(g => {
+    if (!g) return false;
+    if (isRegularRealGift(g)) {
+      if (g.real_id) delSet.add(String(g.real_id));
+      if (g.uid) delSet.add(String(g.uid));
+      removed++;
+      return false;
+    }
+    return true;
+  });
+  state.deletedRealIds = [...delSet];
+  if (!removed) return toast("Обычных подарков не найдено");
+  saveState(true); renderAll();
+  toast(`Удалено обычных подарков: ${removed}`);
+}
+function deleteRealGiftFromSite(i) {
+  const g = state.gifts[i]; if (!g) return;
+  if (!Array.isArray(state.deletedRealIds)) state.deletedRealIds = [];
+  if (g.real_id) state.deletedRealIds.push(String(g.real_id));
+  if (g.uid) state.deletedRealIds.push(String(g.uid));
+  state.gifts.splice(i, 1);
+  closeModal(); saveState(true); renderAll();
+  toast(`${g.title} убран с сайта`);
+}
 function renderNft() {
   const gList = gameNfts(), tList = tgNfts();
   document.getElementById("catCountLbl").textContent = catalog.length; document.getElementById("mktCnt").textContent = botMarket.length;
@@ -1422,7 +1455,10 @@ function renderNft() {
   const isTgTab = (nftTab === "tg"); document.getElementById("vaultQuickActs").style.display = isTgTab ? "none" : "grid";
   const gTotalUsd = gList.reduce((s, g) => s + (!g.real_id ? (g.price || 5) : 0), 0);
   document.getElementById("vaultTotalInfo").innerHTML = isTgTab ? `✈️ В профиле ТГ / Избр.: <b>${tList.length} шт.</b>` : `💎 Мои NFT в игре: <b>${gList.length} шт.</b> · <span style="color:var(--green);">${fmtUsd(gTotalUsd)}</span>`;
-  document.getElementById("tgSyncNote").innerHTML = isTgTab ? `Профиль: <b>${myNick()}</b> · Защищено от массовой продажи.` : `Комиссия продажи: <b>5%</b> · Отправка в ТГ: <b>${FEE_TG_TRANSFER_STARS} ★</b>.`;
+  const regTgCnt = tList.filter(isRegularRealGift).length;
+  document.getElementById("tgSyncNote").innerHTML = isTgTab
+    ? `<div class="row" style="gap:6px;flex-wrap:wrap;"><span>Профиль: <b>${myNick()}</b> · Защищено от массовой продажи.</span>${regTgCnt ? `<button class="btn btn-xs btn-red" onclick="purgeRegularTgGifts()">🗑 Удалить обычные (${regTgCnt})</button>` : ''}</div>`
+    : `Комиссия продажи: <b>5%</b> · Отправка в ТГ: <b>${FEE_TG_TRANSFER_STARS} ★</b>.`;
   const q = (document.getElementById("mktSearch")?.value || "").trim().toLowerCase(); let shown = botMarket.map((g, i) => ({ g, i }));
   if (q) shown = shown.filter(x => (x.g.title + " " + x.g.backdrop + " " + x.g.model + " " + (x.g.pattern_name||"")).toLowerCase().includes(q));
   if (mktFilter === "cheap") shown = shown.filter(x => x.g.price <= 10); else if (mktFilter === "mid") shown = shown.filter(x => x.g.price > 10 && x.g.price <= 80);
@@ -1465,6 +1501,7 @@ function inspectVault(i) {
     ${(inGame && !g.real_id) ? `<button class="btn btn-grn" onclick="sellVaultNft(${i},${net},${fee})">💰 Продать на сайте за ${fmtUsd(net)} (ком. 5%)</button>` : ""}
     ${(inGame && !g.real_id) ? `<button class="btn btn-pri" onclick="sendToUpgrade('${g.uid}')">⚡ В Апгрейд / Казино</button>` : ""}
     <button class="btn" onclick="openFriendGift(${i})">${hasFriend ? `Подарено ID ${g.owner_uid} · Изменить` : `🎁 Подарить другу в ТГ (ком. ${trFeeLbl})`}</button>
+${g.real_id ? `<button class="btn btn-red" onclick="deleteRealGiftFromSite(${i})">🗑 Убрать с сайта</button>` : ""}
   </div>`);
 }
 function payTgTransferFee() { if (state.stars >= FEE_TG_TRANSFER_STARS) { state.stars -= FEE_TG_TRANSFER_STARS; return `-${FEE_TG_TRANSFER_STARS} ★`; } if (state.usd >= 0.38) { state.usd -= 0.38; return "-$0.38"; } toast(`Нужно ${FEE_TG_TRANSFER_STARS} ★ или $0.38!`); return null; }
@@ -2237,10 +2274,13 @@ async function pullCloud(notify = false) {
       if (typeof d.pass_hash === "string" && d.pass_hash) state.passHash = d.pass_hash;
       if (d.daily_claims && typeof d.daily_claims === "object") state.dailyClaims = { ...state.dailyClaims, ...d.daily_claims };
       state.hiddenRealIds = toArr(d.hidden_real_ids).map(String);
-      if (d.tg_profile && typeof d.tg_profile === "object") { state.tgProfile = { ...state.tgProfile, ...d.tg_profile }; state.authed = true; }
-      const merged = [...existingGifts];
-      realGifts.forEach(rg => {
-        const rid = rg.real_id || rg.uid || (rg.slug ? rg.slug : `real_${rg.gift_id}_${rg.num}`);
+    state.deletedRealIds = Array.from(new Set([...(state.deletedRealIds || []), ...toArr(d.deleted_real_ids).map(String)]));
+    const delSet = new Set(state.deletedRealIds);
+    if (d.tg_profile && typeof d.tg_profile === "object") { state.tgProfile = { ...state.tgProfile, ...d.tg_profile }; state.authed = true; }
+    const merged = existingGifts.filter(g => (!g.real_id || !delSet.has(String(g.real_id))) && !delSet.has(String(g.uid || "")));
+    realGifts.forEach(rg => {
+      const rid = rg.real_id || rg.uid || (rg.slug ? rg.slug : `real_${rg.gift_id}_${rg.num}`);
+      if (delSet.has(String(rid)) || isRegularRealGift(rg)) return;
         const idx = merged.findIndex(m => (m.real_id && m.real_id === rid) || (m.uid && m.uid === rg.uid));
         const isHidden = state.hiddenRealIds.includes(String(rid));
         if (idx === -1) merged.push({ ...rg, real_id: rid, loc: isHidden ? "game" : "tg", owner_uid: 0 });
