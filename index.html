@@ -563,7 +563,7 @@
                 <canvas id="upRingCvs"></canvas>
                 <div class="up-center-txt">
                   <div class="num" style="font-size:24px;font-weight:900;text-shadow:0 2px 14px rgba(0,0,0,0.7);" id="upChanceTxt">50.0%</div>
-                  <div class="num" style="font-size:12px;font-weight:900;color:var(--gold);" id="upMultTxt">x1.76</div>
+                  <div class="num" style="font-size:12px;font-weight:900;color:var(--gold);" id="upMultTxt">x1.90</div>
                   <div style="font-size:9.5px;font-weight:800;color:var(--muted);margin-top:1px;" id="upStatusTxt">Шанс 1–85%</div>
                 </div>
               </div>
@@ -619,7 +619,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="card"><div class="sub-hd"><span>Содержимое (45 NFT · + шанс на ⚡ BONUS)</span><button class="btn btn-xs" id="caseDropsSortBtn" onclick="toggleCaseDropsSort()">Дорогие ↓</button></div><div style="font-size:11px;color:var(--muted);margin:-4px 0 9px;" id="caseRtpLbl">RTP 89.5% · Настоящие шансы казика · Шанс ⚡ BONUS GAME</div><div id="caseDropsGrid" class="nft-grid"></div></div>
+                <div class="card"><div class="sub-hd"><span>Содержимое (45 NFT · + шанс на ⚡ BONUS)</span><button class="btn btn-xs" id="caseDropsSortBtn" onclick="toggleCaseDropsSort()">Дорогие ↓</button></div><div style="font-size:11px;color:var(--muted);margin:-4px 0 9px;" id="caseRtpLbl">RTP 95.5% · Сбалансированная отдача · Шанс ⚡ BONUS GAME</div>
               </div>
             </div>
 
@@ -642,15 +642,14 @@
             <div id="g-wheel" class="card" style="display:none;">
               <div class="hstrip" id="wheelHist"></div>
               <div class="wheel-wrap"><div class="wheel-ptr"></div><canvas id="wheelCvs"></canvas></div>
-              <div class="g4" style="margin-bottom:8px;"><div class="wbet active" data-x="2" onclick="pickWheelX(2)"><div style="color:#60A5FA;font-size:14px;">x2</div><div style="font-size:9.5px;color:var(--muted);">48%</div></div><div class="wbet" data-x="3" onclick="pickWheelX(3)"><div style="color:#4ADE80;font-size:14px;">x3</div><div style="font-size:9.5px;color:var(--muted);">31%</div></div><div class="wbet" data-x="5" onclick="pickWheelX(5)"><div style="color:#C084FC;font-size:14px;">x5</div><div style="font-size:9.5px;color:var(--muted);">18%</div></div><div class="wbet" data-x="50" onclick="pickWheelX(50)"><div style="color:#F9CC52;font-size:14px;">x50</div><div style="font-size:9.5px;color:var(--muted);">1.8%</div></div></div>
+              <div class="g4" style="margin-bottom:8px;"><div class="wbet active" data-x="2" onclick="pickWheelX(2)"><div style="color:#60A5FA;font-size:14px;">x2</div><div style="font-size:9.5px;color:var(--muted);">47.2%</div></div><div class="wbet" data-x="3" onclick="pickWheelX(3)"><div style="color:#4ADE80;font-size:14px;">x3</div><div style="font-size:9.5px;color:var(--muted);">32.1%</div></div><div class="wbet" data-x="5" onclick="pickWheelX(5)"><div style="color:#C084FC;font-size:14px;">x5</div><div style="font-size:9.5px;color:var(--muted);">18.9%</div></div><div class="wbet" data-x="50" onclick="pickWheelX(50)"><div style="color:#F9CC52;font-size:14px;">x50</div><div style="font-size:9.5px;color:var(--muted);">1.9%</div></div></div>
               <button class="btn btn-gld btn-full" id="wheelBtn" style="padding:12px;font-size:14px;" onclick="spinWheel()">Крутить колесо</button>
             </div>
 
             <div id="g-pocket" class="card" style="display:none;">
-              <div class="row" style="margin-bottom:7px;flex-wrap:wrap;"><div><div style="font-size:10.5px;color:var(--muted);">TON / USD · Выплата +85% · Ничья = возврат</div><div style="display:flex;align-items:center;gap:8px;"><div class="num" style="font-size:20px;font-weight:900;" id="poPriceTxt">5.4500</div><span class="hpill" id="poLiveBadge" style="display:none;"></span></div></div><div style="display:flex;gap:4px;" id="poTimeBar"><button class="btn btn-xs btn-pri" onclick="setPoSec(10,this)">10с</button><button class="btn btn-xs" onclick="setPoSec(20,this)">20с</button><button class="btn btn-xs" onclick="setPoSec(30,this)">30с</button></div></div>
+              <div class="row" style="margin-bottom:7px;flex-wrap:wrap;"><div><div style="font-size:10.5px;color:var(--muted);">TON / USD · Выплата +92% · Ничья = возврат</div><div style="display:flex;align-items:center;gap:8px;"><div class="num" style="font-size:20px;font-weight:900;" id="poPriceTxt">5.4500</div><span class="hpill" id="poLiveBadge" style="display:none;"></span></div></div><div style="display:flex;gap:4px;" id="poTimeBar"><button class="btn btn-xs btn-pri" onclick="setPoSec(10,this)">10с</button><button class="btn btn-xs" onclick="setPoSec(20,this)">20с</button><button class="btn btn-xs" onclick="setPoSec(30,this)">30с</button></div></div>
               <div class="canvas-box"><canvas id="poCvs"></canvas><div class="crash-hud"><div class="num" style="font-size:26px;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,0.9);" id="poTimerTxt"></div></div></div>
-              <div class="g2"><button class="btn btn-grn" id="poUpBtn" style="padding:12px;" onclick="startPocket('up')">▲ Выше (+85%)</button><button class="btn btn-red" id="poDnBtn" style="padding:12px;" onclick="startPocket('down')">▼ Ниже (+85%)</button></div>
-            </div>
+              <div class="g2"><button class="btn btn-grn" id="poUpBtn" style="padding:12px;" onclick="startPocket('up')">▲ Выше (+92%)</button><button class="btn btn-red" id="poDnBtn" style="padding:12px;" onclick="startPocket('down')">▼ Ниже (+92%)</button></div>
 
             <div id="g-plinko" class="card" style="display:none;">
               <div class="row" style="margin-bottom:6px;flex-wrap:wrap;gap:5px;">
@@ -1027,7 +1026,7 @@ function getTraitEv() {
 }
 function rollMintNum() { const r = rand(); if (r < 0.0015) return { num: 1, mult: 2.40, label:"1 OF 1" }; if (r < 0.0100) return { num: 2 + Math.floor(rand() * 9), mult: 1.65, label:"TOP 10" }; if (r < 0.0400) return { num: 11 + Math.floor(rand() * 90), mult: 1.28, label:"TOP 100" }; if (r < 0.0500) return { num: LUCKY_NUMS[Math.floor(rand() * LUCKY_NUMS.length)], mult: 1.24, label:"LUCKY #" }; if (r < 0.2000) return { num: 101 + Math.floor(rand() * 899), mult: 1.08, label:"LOW #" }; return { num: 1000 + Math.floor(rand() * 9000), mult: 1.00, label:"" }; }
 
-const CASE_BONUS_CHANCE = 0.0035;
+const CASE_BONUS_CHANCE = 0.012;
 function rebuildDynamicCases() {
   const sorted = [...catalog].sort((a,b)=>(a.base||10)-(b.base||10));
   const matchPool = theme => { if (!theme || theme === "all") return sorted; const rx = { sweet:/candy|pop|cake|cookie|candle|globe|bear|muffin|cupcake|ramen|ice/i, love:/heart|rose|bear|sakura|flower|kiss|cupid|locket|peach/i, dark:/cat|skull|pot|eye|shard|shadow|witch|broom|cigar/i, luxury:/ring|watch|gem|bag|shard|lamp|oscar|helmet|bracelet|diamond/i, durov:/durov|pepe|ring|shard|bag|locket/i, pepe:/pepe|frog|cap|glasses/i }[theme]; if (!rx) return sorted; const f = sorted.filter(c => rx.test(c.title || "")); return f.length >= 2 ? f : sorted; };
@@ -1071,18 +1070,19 @@ function rebuildDynamicCases() {
     ["c59","ИМПЕРАТОР","Emperor of TON",12500,1.00,0.88,1.00,"#F59E0B","#1E1B4B"],["c60","GODLIKE","GODLIKE PEPE 1/1",18000,1.00,0.65,1.00,"#22C55E","#713F12","pepe"]
   ].map(r => ({ id:r[0], tag:r[1], name:r[2], desiredPrice:r[3], heroPct:r[4], pctMin:r[5], pctMax:r[6], c1:r[7], c2:r[8], theme:r[9]||"all", is5050:!!r[10] }));
 
-  const traitEv = getTraitEv(), N = 45, bonusStart = Math.floor(N * 0.56);
-  const stdWeights = Array.from({ length: N }, (_, i) => Math.pow(0.865, i));
-  const stdMults = Array.from({ length: N }, (_, i) => +(0.14 * Math.pow(220, Math.pow(i / (N - 1), 1.85))).toFixed(3));
-  const f50Weights = Array.from({ length: N }, (_, i) => i < 23 ? 0.53 / 23 : 0.47 / 22);
-  const f50Mults = Array.from({ length: N }, (_, i) => i < 23 ? +(0.18 + i * 0.008).toFixed(3) : +(1.38 + (i - 23) * 0.025).toFixed(3));
+  const traitEv = getTraitEv(), N = 45, bonusStart = 32;
+  const stdWeights = Array.from({ length: N }, (_, i) => i <= 12 ? 0.34 / 13 : i <= 27 ? 0.38 / 15 : i <= 37 ? 0.19 / 10 : i <= 42 ? 0.075 / 5 : (i === 43 ? 0.011 : 0.004));
+  const stdMults = Array.from({ length: N }, (_, i) => i <= 12 ? +(0.38 + (i / 12) * 0.18).toFixed(3) : i <= 27 ? +(0.68 + ((i - 13) / 14) * 0.40).toFixed(3) : i <= 37 ? +(1.15 + ((i - 28) / 9) * 0.60).toFixed(3) : i <= 42 ? +(2.20 + ((i - 38) / 4) * 2.20).toFixed(3) : (i === 43 ? 6.0 : 11.0));
+  const f50Weights = Array.from({ length: N }, (_, i) => i < 23 ? 0.51 / 23 : 0.49 / 22);
+  const f50Mults = Array.from({ length: N }, (_, i) => i < 23 ? +(0.30 + (i / 22) * 0.12).toFixed(3) : +(1.45 + ((i - 23) / 21) * 0.30).toFixed(3));
 
   casesList = [...freeDefs, ...paidRows].map((t, cIdx) => {
     const pool = matchPool(t.theme), pn = pool.length, pickPool = p => pool[Math.max(0, Math.min(pn - 1, Math.floor(p * (pn - 1))))];
     const wArr = t.is5050 ? f50Weights : stdWeights, mArr = t.is5050 ? f50Mults : stdMults;
     const totW = wArr.reduce((s, w) => s + w, 0), evFactor = wArr.reduce((s, w, i) => s + w * mArr[i], 0) / totW;
     const bonPoolW = wArr.slice(bonusStart).reduce((s, w) => s + w, 0), bonFactor = wArr.slice(bonusStart).reduce((s, w, idx) => s + w * mArr[bonusStart + idx], 0) / bonPoolW;
-    const totalTargetEV = t.isFree ? t.desiredPrice : (t.desiredPrice * 0.895) / ((1 - CASE_BONUS_CHANCE) + CASE_BONUS_CHANCE * 3 * (bonFactor / evFactor));
+    const targetRtp = t.is5050 ? 0.965 : 0.955;
+    const totalTargetEV = t.isFree ? t.desiredPrice : (t.desiredPrice * targetRtp) / ((1 - CASE_BONUS_CHANCE) + CASE_BONUS_CHANCE * 3 * (bonFactor / evFactor));
 
     const drops = Array.from({ length: N }, (_, i) => {
       const pct = t.pctMin + (t.pctMax - t.pctMin) * (i / (N - 1)), tpl = pickPool(pct), bd = backdrops[(i * 5 + cIdx * 7) % backdrops.length];
@@ -1845,7 +1845,7 @@ function onStakeChanged() {
   if (curGame === "upgrade" && !upBusy) {
     const sv = currentStakeValue();
     if (upCustomTarget && upTarget && sv > 0 && upTarget.price > sv * 1.03) {
-      upPercent = Math.min(85, Math.max(1, +((sv / upTarget.price) * 88).toFixed(1)));
+      upPercent = Math.min(85, Math.max(1, +((sv / upTarget.price) * 95).toFixed(1)));
       const pin = document.getElementById("upPctIn"), pr = document.getElementById("upPctRange"); if (pin) pin.value = upPercent; if (pr) pr.value = upPercent;
       syncUpYellowWidth(upPercent); renderUpgradeUi();
     } else if (sv > 0) { upCustomTarget = false; setUpPercent(upPercent); } else renderUpgradeUi();
@@ -1896,7 +1896,7 @@ function syncUpYellowWidth(ch = upPercent) {
   upYellowWidth = Math.min(5.0, Math.max(0.8, +(ch * 0.10).toFixed(1)));
   if (upYellowStart < ch + 0.4 || upYellowStart + upYellowWidth > 99.5) { const freeSpace = Math.max(0.5, 100 - ch - upYellowWidth); upYellowStart = +(ch + 0.5 + rand() * Math.max(0, freeSpace - 1)).toFixed(1); if (upYellowStart + upYellowWidth > 99.5) upYellowStart = Math.max(ch, +(99.5 - upYellowWidth).toFixed(1)); }
 }
-function rollUpYellowZone(ch = upPercent) { const heat = Number(state.upHeat || 0); upYellowActive = heat >= 5 || rand() < 0.18; if (upYellowActive) { upYellowStart = -1; syncUpYellowWidth(ch); } else upYellowWidth = 0; renderUpSurgeBar(); }
+function rollUpYellowZone(ch = upPercent) { const heat = Number(state.upHeat || 0); upYellowActive = heat >= 5 || rand() < 0.22; if (upYellowActive) { upYellowStart = -1; syncUpYellowWidth(ch); } else upYellowWidth = 0; renderUpSurgeBar(); }
 function renderUpSurgeBar() {
   const bar = document.getElementById("upSurgeBar"), hint = document.getElementById("upYellowHint"), dots = document.getElementById("upHeatDots"); if (!bar || !hint || !dots) return;
   const heat = Math.min(5, Number(state.upHeat || 0)); bar.classList.toggle("hot", upYellowActive);
@@ -1917,7 +1917,7 @@ function commitUpPctInput() { const pin = document.getElementById("upPctIn"); if
 function setUpPercent(val, fromTyping = false) {
   if (upBusy) return; upCustomTarget = false; upPercent = Math.max(1, Math.min(85, Number(val) || 50));
   const pin = document.getElementById("upPctIn"), pr = document.getElementById("upPctRange"); if (pin && !fromTyping) pin.value = upPercent; if (pr) pr.value = upPercent;
-  const sv = Math.max(0.5, currentStakeValue()), wantPrice = +(sv * (88 / upPercent)).toFixed(2), pool = getUpTargetsPool(wantPrice); let best = pool[0], bestD = 1e12;
+  const sv = Math.max(0.5, currentStakeValue()), wantPrice = +(sv * (95 / upPercent)).toFixed(2), pool = getUpTargetsPool(wantPrice); let best = pool[0], bestD = 1e12;
   pool.forEach(g => { const d = Math.abs(g.price - wantPrice); if (d < bestD) { bestD = d; best = g; } });
   upTarget = { ...best, price: wantPrice, uid: "up_" + Date.now() }; syncUpYellowWidth(upPercent); renderUpgradeUi();
 }
@@ -1932,8 +1932,9 @@ function renderUpTargetList() {
   const sv = Math.max(0.5, currentStakeValue()), q = (document.getElementById("upTargetSearch")?.value || "").trim().toLowerCase();
   let list = (window._upPool || []).map((g, i) => ({ g, i })).filter(x => { if (q && !(x.g.title + " " + x.g.model + " " + x.g.backdrop).toLowerCase().includes(q)) return false; const mult = x.g.price / sv; if (upTargetFilter === "low") return mult <= 2.0; if (upTargetFilter === "mid") return mult > 2.0 && mult <= 5.0; if (upTargetFilter === "hi") return mult > 5.0; return true; });
   if (upTargetSort === "desc") list.sort((a, b) => b.g.price - a.g.price); else list.sort((a, b) => a.g.price - b.g.price);
-  document.getElementById("upTargetGrid").innerHTML = list.length ? list.slice(0, 60).map(x => renderGiftCard(x.g, `selectUpTargetIdx(${x.i})`, `${Math.min(85, Math.max(1, (sv / x.g.price) * 88)).toFixed(1)}%`)).join("") : `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px;">Нет целей</div>`;
+  document.getElementById("upTargetGrid").innerHTML = list.length ? list.slice(0, 60).map(x => renderGiftCard(x.g, `selectUpTargetIdx(${x.i})`, `${Math.min(85, Math.max(1, (sv / x.g.price) * 95)).toFixed(1)}%`)).join("") : `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px;">Нет целей</div>`;
 }
+function selectUpTargetIdx(i) { const g = window._upPool?.[i]; if (!g) return; const sv = Math.max(0.5, currentStakeValue()); upCustomTarget = true; upPercent = Math.min(85, Math.max(1, +((sv / g.price) * 95).toFixed(1))); upTarget = { ...g, uid: "up_" + Date.now() }; const pin = document.getElementById("upPctIn"), pr = document.getElementById("upPctRange"); if (pin) pin.value = upPercent; if (pr) pr.value = upPercent; syncUpYellowWidth(upPercent); closeModal(); renderUpgradeUi(); }
 function selectUpTargetIdx(i) { const g = window._upPool?.[i]; if (!g) return; const sv = Math.max(0.5, currentStakeValue()); upCustomTarget = true; upPercent = Math.min(85, Math.max(1, +((sv / g.price) * 88).toFixed(1))); upTarget = { ...g, uid: "up_" + Date.now() }; const pin = document.getElementById("upPctIn"), pr = document.getElementById("upPctRange"); if (pin) pin.value = upPercent; if (pr) pr.value = upPercent; syncUpYellowWidth(upPercent); closeModal(); renderUpgradeUi(); }
 function renderUpgradeUi() {
   const lc = document.getElementById("upLeftCard"); if (lc) lc.onclick = openUpStakePicker; const sv = currentStakeValue();
@@ -2019,7 +2020,7 @@ function runUpgrade() {
 }
 
 // 2. CASES
-function getCaseBonusSpec(c) { const pool = c.drops.slice(c.bonusStart || Math.floor(c.drops.length * 0.56)), totW = pool.reduce((s, d) => s + d.w, 0), spinEv = pool.reduce((s, d) => s + d.avgPrice * d.w, 0) / totW; return { pool, spins: 3, cost: +((spinEv * 3) / 0.90).toFixed(2), spinEv }; }
+function getCaseBonusSpec(c) { const pool = c.drops.slice(c.bonusStart || 32), totW = pool.reduce((s, d) => s + d.w, 0), spinEv = pool.reduce((s, d) => s + d.avgPrice * d.w, 0) / totW; return { pool, spins: 3, cost: +((spinEv * 3) / 0.95).toFixed(2), spinEv }; }
 function setCaseFilter(f, el = null) { caseFilter = f; document.querySelectorAll("#casesFilters .fpill").forEach(p => p.classList.remove("active")); if (el) el.classList.add("active"); else { const map = { all:0, free:1, micro:2, low:3, mid:4, high:5, vip:6, "5050":7 }; document.querySelectorAll("#casesFilters .fpill")[map[f] || 0]?.classList.add("active"); } renderCasesGrid(); }
 function renderCasesGrid() {
   const q = (document.getElementById("caseSearchIn")?.value || "").trim().toLowerCase(); let list = casesList;
@@ -2077,7 +2078,7 @@ function selectCase(id, keepOpen = false) {
   document.getElementById("casesListBox").style.display = "none"; document.getElementById("caseOpenBox").style.display = "block";
   document.getElementById("curCaseName").textContent = activeCase.name; document.getElementById("curCasePrice").textContent = activeCase.isFree ? "БЕСПЛАТНО" : fmtUsd(activeCase.price);
   document.getElementById("caseBonusBanner").style.display = "none";
-  document.getElementById("caseRtpLbl").textContent = activeCase.isFree ? "100% Халява · Каждый прокрут — уникальный NFT!" : "RTP 89.5% · Настоящая волатильность · Шанс ⚡ BONUS GAME (1–10×)";
+  document.getElementById("caseRtpLbl").textContent = activeCase.isFree ? "100% Халява · Каждый прокрут — уникальный NFT!" : (activeCase.is5050 ? "RTP 96.5% · 50/50 · Шанс ⚡ BONUS GAME (1–10×)" : "RTP 95.5% · Сбалансированная отдача · Шанс ⚡ BONUS GAME (1–10×)");
   const qRow = document.getElementById("caseQtyRow");
   if (activeCase.isFree) { caseOpenQty = 1; qRow.style.display = "none"; } else { qRow.style.display = "flex"; document.querySelectorAll("#caseQtyRow .btn").forEach(b => b.classList.toggle("btn-pri", parseInt(b.textContent, 10) === caseOpenQty)); }
   updateArenaBackBtn(); renderCaseQuickStrip(); updateCaseBtnState(); renderCaseDropsGrid(); fillReelIdle();
@@ -2254,7 +2255,7 @@ function sellLastMultiDrops() {
 
 // 3. CRASH
 function setAutoX(x, btn) { crash.autoX = x; document.querySelectorAll("#crashAutoRow .btn").forEach(b => b.classList.remove("btn-pri")); if (btn) btn.classList.add("btn-pri"); }
-function genCrash() { const r = rand(); return r < 0.07 ? 1.00 : Math.min(1000, Math.max(1.01, +(0.93 / (1 - r)).toFixed(2))); }
+function genCrash() { const r = rand(); return r < 0.04 ? 1.00 : Math.min(1000, Math.max(1.01, +(0.96 / (1 - r)).toFixed(2))); }
 function resizeCrash() { const c = document.getElementById("crashCvs"), box = c.parentElement, dpr = window.devicePixelRatio || 1, rect = box.getBoundingClientRect(), w = Math.max(240, Math.round(rect.width || box.clientWidth || 320)), h = Math.max(150, Math.round(rect.height || box.clientHeight || 190)); c.width = w * dpr; c.height = h * dpr; drawCrash(crash.mult, false); }
 function drawCrash(m, boom) {
   const c = document.getElementById("crashCvs"), dpr = window.devicePixelRatio || 1, w = c.width/dpr, h = c.height/dpr, ctx = c.getContext("2d"); ctx.save(); ctx.scale(dpr,dpr); ctx.clearRect(0,0,w,h);
@@ -2288,7 +2289,7 @@ function renderCrashHist() { document.getElementById("crashHist").innerHTML = st
 const GEM_SVG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#4ADE80"><polygon points="6 3 18 3 22 9 12 21 2 9"/></svg>`;
 const BOMB_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FB7185" stroke-width="2.4"><circle cx="11" cy="13" r="7" fill="#FB4B6B"/><path d="M16 8l3-3M19 3l2 2"/></svg>`;
 function setBombs(n, btn) { if (mines.active) return toast("Доиграй раунд"); mines.bombsCnt = n; document.querySelectorAll("#bombsBar .btn").forEach(b => b.classList.remove("btn-pri")); if (btn) btn.classList.add("btn-pri"); document.getElementById("minesNextLbl").textContent = `След: ${minesMult(1,n).toFixed(2)}x`; }
-function minesMult(k, b) { let p = 1; for (let i = 0; i < k; i++) p *= (25 - b - i) / (25 - i); return Math.max(1, +(0.94 / p).toFixed(2)); }
+function minesMult(k, b) { let p = 1; for (let i = 0; i < k; i++) p *= (25 - b - i) / (25 - i); return Math.max(1, +(0.965 / p).toFixed(2)); }
 function renderMines(rev = false) { const g = document.getElementById("minesGrid"); g.innerHTML = ""; for (let i = 0; i < 25; i++) { const t = document.createElement("div"); t.className = "mtile"; if (mines.open.has(i)) { t.classList.add("gem"); t.innerHTML = GEM_SVG; } else if (rev && mines.bombs.has(i)) { t.classList.add("bomb"); t.innerHTML = BOMB_SVG; } else if (rev) { t.classList.add("dim"); t.innerHTML = GEM_SVG; } else t.onclick = () => tapMine(i); g.appendChild(t); } }
 function tapRandomMine() { if (!mines.active) return; const closed = []; for (let i = 0; i < 25; i++) if (!mines.open.has(i)) closed.push(i); if (closed.length) tapMine(closed[Math.floor(rand() * closed.length)]); }
 function minesClick() {
@@ -2316,7 +2317,7 @@ function tapMine(i) {
 }
 
 // 5. WHEEL
-const W_SEGS = (() => { const out = Array(54).fill(2); out[0] = 50; [5,10,16,21,27,32,38,43,48,52].forEach(i => { out[i] = 5; }); [2,4,7,11,14,17,20,23,26,29,33,36,39,42,45,49,51].forEach(i => { out[i] = 3; }); return out; })();
+const W_SEGS = (() => { const out = Array(53).fill(2); out[0] = 50; [5,10,15,21,26,31,37,42,47,51].forEach(i => { out[i] = 5; }); [2,4,7,11,14,17,20,23,28,30,33,36,39,41,44,46,49].forEach(i => { out[i] = 3; }); return out; })();
 const W_COL = { 2:"#5B74FE", 3:"#22C55E", 5:"#A855F7", 50:"#F9CC52" };
 const getWheelSize = () => window.innerWidth <= 600 ? 210 : 256;
 function pickWheelX(x) { if (!wheelSpin) { wheelBetX = x; document.querySelectorAll(".wbet").forEach(e => e.classList.toggle("active", Number(e.dataset.x) === x)); drawWheel(); updateGameActionLabels(); } }
@@ -2382,10 +2383,10 @@ function startPocket(dir) {
 
 // 7. PLINKO
 const PLINKO_TABLES = {
-  8:  { low:[5.4,2.0,1.1,0.9,0.5,0.9,1.1,2.0,5.4], med:[12,2.8,1.3,0.65,0.4,0.65,1.3,2.8,12], high:[28,3.8,1.4,0.3,0.2,0.3,1.4,3.8,28] },
-  10: { low:[5.6,2.1,1.4,1.1,0.95,0.5,0.95,1.1,1.4,2.1,5.6], med:[13,4.0,1.6,1.2,0.78,0.4,0.78,1.2,1.6,4.0,13], high:[40,8.5,2.4,1.15,0.4,0.2,0.4,1.15,2.4,8.5,40] },
-  12: { low:[8.5,2.8,1.5,1.3,1.05,0.95,0.5,0.95,1.05,1.3,1.5,2.8,8.5], med:[28,6.5,2.3,1.4,1.1,0.76,0.48,0.76,1.1,1.4,2.3,6.5,28], high:[110,21,5.5,2.1,0.8,0.3,0.2,0.3,0.8,2.1,5.5,21,110] }
-};
+  8:  { low:[5.6,2.1,1.15,0.92,0.5,0.92,1.15,2.1,5.6], med:[13,3.0,1.3,0.65,0.4,0.65,1.3,3.0,13], high:[29,4.0,1.4,0.3,0.2,0.3,1.4,4.0,29] },
+  10: { low:[5.8,2.2,1.45,1.1,0.95,0.55,0.95,1.1,1.45,2.2,5.8], med:[14,4.2,1.65,1.2,0.8,0.42,0.8,1.2,1.65,4.2,14], high:[41,9.0,2.5,1.15,0.42,0.2,0.42,1.15,2.5,9.0,41] },
+  12: { low:[9.0,3.0,1.55,1.32,1.05,0.95,0.55,0.95,1.05,1.32,1.55,3.0,9.0], med:[30,7.0,2.4,1.45,1.1,0.78,0.48,0.78,1.1,1.45,2.4,7.0,30], high:[110,22,5.8,2.2,0.8,0.32,0.2,0.32,0.8,2.2,5.8,22,110] }
+};;
 let plinkoRisk = "med", plinkoRows = 10, plinkoRaf = null, plinkoPegGlows = [], plinkoBucketGlows = {}, plinkoFloats = [];
 function renderPlinkoHist() { const el = document.getElementById("plinkoHistStrip"); if (!el) return; const arr = state.plinkoHist || []; el.innerHTML = arr.length ? arr.map(m => `<div class="hpill ${m>=4?'mg':m>=1?'hi':'lo'} num">${m}x</div>`).join("") : `<span style="font-size:10.5px;color:var(--muted);">Последние иксы появятся здесь...</span>`; }
 function setPlinkoRisk(r, btn) { if (plinkoBalls.length) return toast("Дождись падения шариков"); plinkoRisk = r; document.querySelectorAll("#plinkoRiskBar .btn").forEach(b=>b.classList.remove("btn-pri")); if(btn) btn.classList.add("btn-pri"); drawPlinko(); }
