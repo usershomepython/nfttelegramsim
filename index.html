@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
     --bg:#0D1122; --card:#171E38; --card2:#1D2646; --border:rgba(155,185,255,0.18);
@@ -30,7 +31,7 @@
   #snowCvs { z-index:0; } #fxCvs { z-index:260; }
   #app { position:relative; z-index:2; display:flex; flex-direction:column; height:100%; height:100dvh; width:100%; max-width:560px; margin:0 auto; overflow:hidden; }
 
-  header { padding:calc(6px + env(safe-area-inset-top)) 10px 6px; display:flex; align-items:center; justify-content:space-between; gap:5px; flex-shrink:0; background:linear-gradient(180deg, rgba(28,36,68,0.96), rgba(18,24,48,0.96)); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); border-radius:0 0 18px 18px; box-shadow:0 8px 24px rgba(3,6,18,0.52); }
+  header {padding:calc(6px + max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px)) 10px 6px; display:flex; align-items:center; justify-content:space-between; gap:5px; flex-shrink:0; background:linear-gradient(180deg, rgba(28,36,68,0.96), rgba(18,24,48,0.96)); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); border-radius:0 0 18px 18px; box-shadow:0 8px 24px rgba(3,6,18,0.52); }
   .brand-left { display:flex; align-items:center; gap:5px; min-width:0; }
   .brand-mark { font-weight:900; font-size:16.5px; letter-spacing:-0.6px; cursor:pointer; flex-shrink:0; }
   .brand-mark span.up { color:var(--gold); }
@@ -737,7 +738,7 @@
 
 <script>
 const SHOW_BONUS_BUY_BTN = false;
-const DEFAULT_FB_URL = "https://telegramnftsim-default-rtdb.europe-west1.firebasedatabase.app";
+const DEFAULT_FB_URL = "https://vibeup-db-37d8c-default-rtdb.europe-west1.firebasedatabase.app";
 const SESSION_KEY = "vibe_session_v11";
 const CFG_KEY = "vibe_cfg_v11";
 const FEE_NFT_SELL = 0.05, FEE_STARS_SELL = 0.05, FEE_CRYPTO = 0.005, FEE_TG_TRANSFER_STARS = 25;
@@ -925,7 +926,23 @@ async function syncCatalogFromFirebase(force = false) {
     setSyncBanner(false); toast(`✅ База загружена: ${idxItems.length} колл., ${catalogMeta.models} скинов!`);
   } catch (e) { setSyncBanner(false); if (force) toast("Ошибка загрузки каталога"); } finally { catalogSyncInFlight = false; }
 }
-async function initCatalogCache() { const cached = await idbGet(IDB_CAT_KEY); if (cached && Array.isArray(cached.items) && cached.items.length) applyFullCatalogData(cached, false); syncCatalogFromFirebase(false); }
+async function initCatalogCache() {
+  const cached = await idbGet(IDB_CAT_KEY);
+  if (cached && Array.isArray(cached.items) && cached.items.length) applyFullCatalogData(cached, false);
+  try {
+    const r = await fetch("./catalog.json");
+    if (r.ok) {
+      const data = await r.json();
+      if (data && Array.isArray(data.items) && data.items.length) {
+        if (!cached || Number(data.exported_at || 0) > Number(cached.exported_at || 0) || catalogMeta.models === 0) {
+          applyFullCatalogData(data, true);
+        }
+        return;
+      }
+    }
+  } catch (e) {}
+  syncCatalogFromFirebase(false);
+}
 function triggerCatalogFileUpload() { document.getElementById("catFileInput")?.click(); }
 function handleCatalogFileUpload(ev) {
   const file = ev.target?.files?.[0]; if (!file) return; const reader = new FileReader();
@@ -964,7 +981,7 @@ function applyRawToState(rawJson, fallbackKey = "") {
     ensureGiftUids(state.gifts);
   } else state = base;
   try { const gCfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); if (gCfg) state.cfg = { ...state.cfg, ...gCfg }; } catch (e) {}
-  if (!state.fbUrl || !state.fbUrl.startsWith("http")) state.fbUrl = DEFAULT_FB_URL;
+  state.fbUrl = DEFAULT_FB_URL;
 }
 function applyOfflineMining() {
   if (!state.authed || !state.fbKey) return;
@@ -2587,7 +2604,7 @@ async function pushCloud(notify = false) {
   if (!reqKey || !state.authed) return;
   try {
     lastLocalWrite = Date.now();
-    const cleanGifts = (state.gifts || []).filter(isValidSiteGift);
+    const cleanGifts = (state.gifts || []).filter(isValidSiteGift).map(({ thumb_b64, ...rest }) => rest);
     const payload = {
       stars: Math.floor(state.stars),
       usd: +state.usd.toFixed(2),
@@ -2618,6 +2635,10 @@ async function pullCloud(notify = false) {
   if (!reqKey || !state.authed || (!notify && (startTs - lastLocalWrite < 6000 || isLocked()))) return;
   const url = state.fbUrl || DEFAULT_FB_URL;
   try {
+if (!notify && window._lastRemoteUpdAt) {
+  const ru = await fetch(`${url}/users/${encodeURIComponent(reqKey)}/updated_at.json`);
+  if (ru.ok && Number(await ru.json() || 0) === window._lastRemoteUpdAt) return;
+}
     const res = await fetch(`${url}/users/${encodeURIComponent(reqKey)}.json`);
     if (state.fbKey !== reqKey || !state.authed) return;
     if (!res.ok) throw 0;
@@ -2625,6 +2646,7 @@ async function pullCloud(notify = false) {
     if (state.fbKey !== reqKey || !state.authed) return;
     if (!notify && (lastLocalWrite > startTs || Date.now() - lastLocalWrite < 4500 || isLocked())) return;
     if (d && typeof d === "object") {
+if (d.updated_at) window._lastRemoteUpdAt = Number(d.updated_at);
       const existingGifts = toArr(d.gifts).filter(isValidSiteGift);
       const pullSig = JSON.stringify({ u: d.updated_at || 0, s: d.stars || 0, usd: d.usd || 0, p: d.tg_profile?.id || 0, g: existingGifts.length });
       if (!notify && pullSig === lastCloudPullSig) return; lastCloudPullSig = pullSig;
@@ -2685,6 +2707,14 @@ window.addEventListener("resize", () => {
   if (document.getElementById("tab-2").classList.contains("active")) drawCryptoChart();
 });
 
+if (window.Telegram?.WebApp) {
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+  if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+  try { tg.setHeaderColor("#131832"); tg.setBackgroundColor("#0B0F1E"); } catch (e) {}
+  try { if (tg.requestFullscreen) tg.requestFullscreen(); } catch (e) {}
+}
 loadState();
 initSnow();
 rebuildDynamicCases();
@@ -2706,7 +2736,7 @@ setInterval(fetchPrices, 5000);
 setInterval(() => pushLiveDrop(), 6000);
 setInterval(tickBotMarket, 4500);
 setInterval(tickDailyTimers, 1000);
-setInterval(() => { if (!isLocked() && state.authed && state.fbKey) pullCloud(false); }, 6000);
+setInterval(() => { if (!isLocked() && state.authed && state.fbKey) pullCloud(false); }, 45000);
 </script>
 </body>
 </html>
