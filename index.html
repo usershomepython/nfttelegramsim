@@ -205,8 +205,13 @@
   .case-art img { width:54px; height:54px; object-fit:contain; filter:drop-shadow(0 6px 12px rgba(0,0,0,0.55)); }
 
   .case-ctrl-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:7px; }
+  .case-nav-row { display:flex; align-items:center; gap:5px; min-width:0; flex:1 1 260px; }
+  .case-step-btn { width:28px; height:28px; padding:0 !important; flex-shrink:0; display:grid; place-items:center; }
+  .case-title-wrap { flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:6px; overflow:hidden; }
+  .case-title-wrap #curCaseName { font-weight:900; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .case-price-pill { font-weight:900; color:var(--gold); font-size:12.5px; flex-shrink:0; white-space:nowrap; }
   .case-qty-row { display:flex; gap:4px; background:#0E1324; padding:3px; border-radius:11px; border:1px solid var(--border); }
-  .case-qty-row .btn { padding:5px 9px; border:none; background:transparent; color:var(--muted); border-radius:8px; }
+  .case-qty-row .btn { padding:5px 9px; border:none; background:transparent; color:var(--muted); border-radius:8px; flex:1; }
   .case-qty-row .btn.btn-pri { background:linear-gradient(100deg, var(--pri1), var(--pri2)); color:#fff; }
   .case-actions-wrap { max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:6px; }
   .case-bonus-banner { display:none; text-align:center; padding:8px 12px; border-radius:12px; margin-bottom:8px; font-weight:900; font-size:12.5px; color:#FFF; background:linear-gradient(90deg, rgba(245,158,11,0.32), rgba(236,72,153,0.32)); border:1px solid rgba(249,204,82,0.65); box-shadow:0 0 20px rgba(249,204,82,0.25); }
@@ -339,6 +344,22 @@
 
   @media (max-width: 899px) {
     body.in-arena .live-bar { display:none; }
+    main { padding:4px 8px 10px; }
+    .card { padding:9px; margin-bottom:7px; }
+    .arena-bar { padding:5px 7px; gap:4px; margin-bottom:6px; }
+    .atab { padding:4px 8px; font-size:10.5px; }
+    .btn-xs { white-space:nowrap; padding:5px 6px; font-size:10.5px; flex-shrink:0; }
+    .case-nav-row { width:100%; flex-basis:100%; }
+    .case-qty-row { width:100%; }
+    .reel-wrap { height:98px; }
+    .reel-wrap.compact { height:76px; }
+    .reels-stack { max-height:210px; gap:5px; margin-bottom:7px; }
+    .canvas-box { height:clamp(142px, 23dvh, 175px); margin-bottom:6px; }
+    .plinko-box { height:222px; }
+    .mines-grid { max-width:246px; gap:5px; margin:4px auto 6px; }
+    .bj-table { padding:8px; margin-bottom:6px; }
+    .tabbar-wrap { padding:4px 8px calc(4px + env(safe-area-inset-bottom)); }
+    .tabbar { height:46px; }
     .pc-2col { display:flex; flex-direction:column; gap:6px; }
     .pc-2col > #stakeCol { order:2; }
     .pc-2col > div:last-child { order:1; }
@@ -607,12 +628,14 @@
               <div id="caseOpenBox" style="display:none;">
                 <div class="card">
                   <div class="case-ctrl-bar">
-                    <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
-                      <button class="btn btn-xs" onclick="backToCases()">← Все 65</button>
-                      <button class="btn btn-xs" onclick="stepCase(-1)" title="Предыдущий">◀</button>
-                      <div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="curCaseName">Кейс</div>
-                      <span class="num" style="font-weight:900;color:var(--gold);font-size:13px;flex-shrink:0;" id="curCasePrice">$2.00</span>
-                      <button class="btn btn-xs" onclick="stepCase(1)" title="Следующий">▶</button>
+                    <div class="case-nav-row">
+                      <button class="btn btn-xs" onclick="backToCases()">← 65</button>
+                      <button class="btn btn-xs case-step-btn" onclick="stepCase(-1)" title="Предыдущий">◀</button>
+                      <div class="case-title-wrap">
+                        <span id="curCaseName">Кейс</span>
+                        <span class="num case-price-pill" id="curCasePrice">$2.00</span>
+                      </div>
+                      <button class="btn btn-xs case-step-btn" onclick="stepCase(1)" title="Следующий">▶</button>
                     </div>
                     <div id="caseQtyRow" class="case-qty-row">
                       <button class="btn btn-xs btn-pri" onclick="setCaseQty(1)">1×</button>
