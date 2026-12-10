@@ -930,7 +930,11 @@ function applyOfflineMining() {
 function loadState() {
   try {
     let activeKey = sanitizeFbKey(localStorage.getItem(ACTIVE_ACC_KEY) || "");
-    if (!activeKey) { const legacy = localStorage.getItem(SAVE_KEY) || localStorage.getItem("vibe_ny_v9") || localStorage.getItem("vibe_ny_v8"); if (legacy) { applyRawToState(legacy, "player1"); activeKey = state.fbKey; localStorage.setItem(accStorageKey(activeKey), JSON.stringify(state)); localStorage.setItem(ACTIVE_ACC_KEY, activeKey); upsertAccountMeta(state); } else activeKey = "player1"; }
+    if (!activeKey) {
+      const legacy = localStorage.getItem(SAVE_KEY) || localStorage.getItem("vibe_ny_v9") || localStorage.getItem("vibe_ny_v8");
+      if (legacy) { applyRawToState(legacy, "player1"); activeKey = state.fbKey; localStorage.setItem(accStorageKey(activeKey), JSON.stringify(state)); localStorage.setItem(ACTIVE_ACC_KEY, activeKey); upsertAccountMeta(state); }
+      else activeKey = "u_" + Math.random().toString(36).slice(2, 9);
+    }
     applyRawToState(localStorage.getItem(accStorageKey(activeKey)), activeKey); applyOfflineMining(); upsertAccountMeta(state);
   } catch (e) { state = makeDefaultState("player1"); }
   COINS.forEach(c => { coinHist[c.sym] = []; for (let i = 0; i < 32; i++) coinHist[c.sym].push(c.price * (1 + (Math.random() - 0.5) * 0.015)); });
@@ -1109,8 +1113,30 @@ function renderProfileBadge() {
   }
 }
 
+function translitRu(str) {
+  const map = { а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya" };
+  return String(str || "").toLowerCase().split("").map(c => map[c] !== undefined ? map[c] : c).join("").replace(/[^a-z0-9_-]/g, "");
+}
+function shareFriendLink() {
+  const url = location.origin && location.origin !== "null" ? (location.origin + location.pathname) : location.href;
+  try { navigator.clipboard.writeText(url); toast("🔗 Ссылка скопирована! Отправь другу"); }
+  catch (e) { prompt("Скопируй ссылку для друга:", url); }
+}
+function openWelcomeAuthModal() {
+  localStorage.setItem("vibe_seen_welcome_v1", "1");
+  openModal(`<div class="handle" onclick="closeModal()"></div>
+    <h3 style="margin:0 0 6px;">Добро пожаловать в VibeUP! ❄️</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">Создай свой личный аккаунт, чтобы баланс и NFT сохранялись в облаке и ты мог зайти с любого устройства.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn btn-gld btn-full" onclick="openTgAuthModal('create')">✨ Создать аккаунт (+$100.00)</button>
+      <button class="btn btn-pri btn-full" onclick="openTgAuthModal('login')">🔑 Войти в существующий</button>
+      <button class="btn btn-full" onclick="closeModal()">🎮 Играть как гость (отдельный профиль)</button>
+    </div>`);
+}
+
 let accModalTab = "list";
 function openTgAuthModal(tab = null) {
+  localStorage.setItem("vibe_seen_welcome_v1", "1");
   if (tab) accModalTab = tab; else if (!state.authed && !state.accountName && getSavedAccounts().length <= 1) accModalTab = "create"; else accModalTab = "list";
   openModal(`<div class="handle" onclick="closeModal()"></div><h3 style="margin:0 0 10px;">Аккаунты VibeUP</h3><div class="acc-tabs"><button class="acc-tab ${accModalTab==='list'?'active':''}" onclick="switchAccModalTab('list')">Мои (${getSavedAccounts().length})</button><button class="acc-tab ${accModalTab==='create'?'active':''}" onclick="switchAccModalTab('create')">+ Создать</button><button class="acc-tab ${accModalTab==='login'?'active':''}" onclick="switchAccModalTab('login')">🔑 Вход / TG</button></div><div id="accModalContent"></div>`);
   renderAccModalContent();
@@ -1120,55 +1146,188 @@ function renderAccModalContent() {
   const box = document.getElementById("accModalContent"); if (!box) return;
   if (accModalTab === "list") {
     const list = getSavedAccounts().sort((a, b) => (b.key === state.fbKey) - (a.key === state.fbKey) || (b.lastUsed || 0) - (a.lastUsed || 0));
-    box.innerHTML = `<div class="acc-list">${list.map(a => { const isCur = a.key === state.fbKey, label = a.username ? `@${a.username}` : (a.name || a.key), av = a.photo_b64 ? `<img src="${a.photo_b64}" alt="" />` : (label.replace("@", "")[0] || "U").toUpperCase(); return `<div class="acc-card ${isCur ? 'active' : ''}"><div class="acc-av">${av}</div><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;"><b style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${label}</b>${isCur ? `<span class="acc-badge">Активен</span>` : ''}</div><div class="num" style="font-size:11px;color:var(--muted);">Ключ: <b>${a.key}</b> · ${fmtUsd(a.usd)} · ${fmtInt(a.stars)} ★ · ${a.nfts || 0} NFT</div></div>${isCur ? `<button class="btn btn-xs btn-ice" onclick="pullCloud(true)">↻</button>` : `<button class="btn btn-xs btn-pri" onclick="switchLocalAccount('${a.key}')">Войти</button><button class="btn btn-xs btn-red" onclick="removeAccountFromDevice('${a.key}')">✕</button>`}</div>`; }).join("")}</div><div class="g2"><button class="btn btn-gld" onclick="switchAccModalTab('create')">+ Новый аккаунт</button><button class="btn btn-ice" onclick="switchAccModalTab('login')">🔑 Войти / ТГ</button></div>`;
+    const hasPass = !!state.passHash;
+    box.innerHTML = `
+      <div class="card" style="padding:9px 11px;margin-bottom:9px;background:#0F1529;">
+        <div class="row" style="margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+          <div style="font-size:12px;">Текущий: <b>${myNick()}</b> (<span style="color:var(--ice);">${state.fbKey}</span>)</div>
+          <span style="font-size:10.5px;font-weight:800;color:${hasPass?'var(--green)':'var(--gold)'};">${hasPass ? '🔒 Пароль задан' : '⚠️ Без пароля'}</span>
+        </div>
+        <div class="g3">
+          <button class="btn btn-xs btn-ice" onclick="shareFriendLink()">📤 Ссылка другу</button>
+          <button class="btn btn-xs ${hasPass?'':'btn-gld'}" onclick="openSetPassModal()">🔑 ${hasPass?'Сменить пароль':'Задать пароль'}</button>
+          <button class="btn btn-xs btn-red" onclick="logoutToCleanGuest()">🚪 Выйти</button>
+        </div>
+      </div>
+      <div class="acc-list">${list.map(a => { const isCur = a.key === state.fbKey, label = a.username ? `@${a.username}` : (a.name || a.key), av = a.photo_b64 ? `<img src="${a.photo_b64}" alt="" />` : (label.replace("@", "")[0] || "U").toUpperCase(); return `<div class="acc-card ${isCur ? 'active' : ''}"><div class="acc-av">${av}</div><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;"><b style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${label}</b>${isCur ? `<span class="acc-badge">Активен</span>` : ''}</div><div class="num" style="font-size:11px;color:var(--muted);">Логин: <b>${a.key}</b> · ${fmtUsd(a.usd)} · ${fmtInt(a.stars)} ★ · ${a.nfts || 0} NFT</div></div>${isCur ? `<button class="btn btn-xs btn-ice" onclick="pullCloud(true)">↻</button>` : `<button class="btn btn-xs btn-pri" onclick="switchLocalAccount('${a.key}')">Войти</button><button class="btn btn-xs btn-red" onclick="removeAccountFromDevice('${a.key}')">✕</button>`}</div>`; }).join("")}</div>
+      <div class="g2"><button class="btn btn-gld" onclick="switchAccModalTab('create')">+ Новый аккаунт</button><button class="btn btn-ice" onclick="switchAccModalTab('login')">🔑 Войти по логину</button></div>`;
   } else if (accModalTab === "create") {
-    const rndKey = "acc_" + Math.random().toString(36).slice(2, 7);
-    box.innerHTML = `<p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Создай новый аккаунт со стартовым балансом <b>$100.00</b>.</p><div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Никнейм / Имя:</div><input id="regNameIn" type="text" placeholder="Например: VIP Player" oninput="autoFillRegKey(this.value)" style="margin-bottom:8px;" /><div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Ключ аккаунта:</div><div class="row" style="margin-bottom:8px;"><input id="regKeyIn" type="text" value="${rndKey}" /><button class="btn btn-sm" style="flex-shrink:0;" onclick="document.getElementById('regKeyIn').value='acc_'+Math.random().toString(36).slice(2,7)">🎲</button></div><div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Пароль (необязательно):</div><input id="regPassIn" type="password" placeholder="Для входа с других устройств..." style="margin-bottom:12px;" /><button class="btn btn-grn btn-full" id="regCreateBtn" onclick="createNewAccount()">✅ Создать аккаунт (+$100.00)</button>`;
+    const canTransferGuest = !state.authed && (Math.abs(state.usd - 100) > 0.01 || state.gifts.length > 0 || state.stars > 0);
+    box.innerHTML = `<p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Придумай логин и пароль, чтобы твой профиль не пересекался с друзьями и открывался на любом устройстве.</p>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Никнейм (отображается в LIVE и профиле):</div>
+      <input id="regNameIn" type="text" placeholder="Например: Саня" oninput="autoFillRegKey(this.value)" style="margin-bottom:8px;" />
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Логин для входа (латиница/цифры, от 3 символов):</div>
+      <div class="row" style="margin-bottom:8px;"><input id="regKeyIn" type="text" placeholder="sanya777" /><button class="btn btn-sm" style="flex-shrink:0;" onclick="document.getElementById('regKeyIn').value='u_'+Math.random().toString(36).slice(2,7)">🎲</button></div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Пароль (от 4 символов):</div>
+      <input id="regPassIn" type="password" placeholder="Минимум 4 символа..." style="margin-bottom:10px;" />
+      ${canTransferGuest ? `<button class="btn btn-pri btn-full" id="regKeepBtn" style="margin-bottom:8px;" onclick="createNewAccount(true)">💾 Сохранить текущий прогресс на этот логин</button>` : ''}
+      <button class="btn btn-grn btn-full" id="regCreateBtn" onclick="createNewAccount(false)">✅ Создать чистый аккаунт (+$100.00)</button>`;
   } else {
-    box.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--ice);margin-bottom:6px;">Вход по ключу:</div><input id="authKeyIn" type="text" placeholder="Ключ (player1)" value="${state.fbKey||''}" style="margin-bottom:6px;" /><input id="authPassIn" type="password" placeholder="Пароль (если задан)" style="margin-bottom:8px;" /><button class="btn btn-pri btn-full" style="margin-bottom:12px;" onclick="loginExistingAccount()">🔑 Войти в аккаунт</button><div style="border-top:1px solid var(--border);padding-top:10px;"><div style="font-size:11.5px;font-weight:800;color:var(--gold);margin-bottom:6px;">Или привязать Telegram (.vibe):</div><input id="authUserIn" type="text" placeholder="@username или ID" value="${state.tgProfile?.username ? '@'+state.tgProfile.username : (state.tgProfile?.id || '')}" style="margin-bottom:6px;" /><input id="authCodeIn" type="text" placeholder="Код из .vibe" style="margin-bottom:8px;" /><button class="btn btn-ice btn-full" onclick="doTgLogin()">✈️ Привязать / Войти через TG</button></div>`;
+    box.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--ice);margin-bottom:6px;">Вход по логину или @username:</div>
+      <input id="authKeyIn" type="text" placeholder="Логин (например sanya) или @username" style="margin-bottom:6px;" />
+      <input id="authPassIn" type="password" placeholder="Пароль" style="margin-bottom:8px;" />
+      <button class="btn btn-pri btn-full" id="loginBtn" style="margin-bottom:12px;" onclick="loginExistingAccount()">🔑 Войти в аккаунт</button>
+      <div style="border-top:1px solid var(--border);padding-top:10px;">
+        <div style="font-size:11.5px;font-weight:800;color:var(--gold);margin-bottom:6px;">Вход / привязка через код из .vibe (Telegram):</div>
+        <input id="authCodeIn" type="text" placeholder="Код из .vibe" style="margin-bottom:8px;" />
+        <button class="btn btn-ice btn-full" onclick="doTgLogin()">✈️ Войти по коду .vibe</button>
+      </div>`;
   }
 }
-function autoFillRegKey(name) { const clean = name.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""); const el = document.getElementById("regKeyIn"); if (el && clean.length >= 3) el.value = clean; }
-function resetRuntimeForAccountSwitch() { clearTimeout(syncTimer); if (miningOn) toggleMining(true); lastCloudPullSig = ""; lastLocalWrite = 0; selNftUid = undefined; upTarget = null; activeCase = null; upCustomTarget = false; COINS.forEach(c => { coinHist[c.sym] = []; for (let i = 0; i < 32; i++) coinHist[c.sym].push(c.price * (1 + (Math.random() - 0.5) * 0.015)); }); }
-function switchLocalAccount(key) { if (isLocked()) return toast("Дождись окончания раунда!"); if (key === state.fbKey) return closeModal(); saveState(false); resetRuntimeForAccountSwitch(); applyRawToState(localStorage.getItem(accStorageKey(key)), key); state.authed = true; saveState(false); closeModal(); if (curGame === "upgrade") setUpPercent(upPercent); renderAll(); pullCloud(false); toast(`Аккаунт: ${myNick()}`); }
-function removeAccountFromDevice(key) { if (key === state.fbKey) return toast("Нельзя удалить активный"); if (!confirm(`Убрать «${key}» с устройства?`)) return; const list = getSavedAccounts().filter(x => x.key !== key); localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); localStorage.removeItem(accStorageKey(key)); renderAccModalContent(); renderProfileBadge(); }
-async function createNewAccount() {
-  if (isLocked()) return toast("Дождись окончания раунда!"); const name = (document.getElementById("regNameIn").value || "").trim(), key = sanitizeFbKey(document.getElementById("regKeyIn").value), pass = (document.getElementById("regPassIn").value || "").trim();
-  if (key.length < 2) return toast("Ключ от 2 символов"); const btn = document.getElementById("regCreateBtn"); if (btn) btn.disabled = true; const url = state.fbUrl || DEFAULT_FB_URL;
+function openSetPassModal() {
+  openModal(`<div class="handle" onclick="closeModal()"></div><h3 style="margin:0 0 8px;">Пароль для ${myNick()}</h3>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Логин для входа с других устройств: <b style="color:#fff;">${state.fbKey}</b></p>
+    <input id="newAccPassIn" type="password" placeholder="Новый пароль (от 4 символов)..." style="margin-bottom:10px;" />
+    <button class="btn btn-grn btn-full" onclick="applyNewPassword()">💾 Сохранить пароль</button>`);
+}
+async function applyNewPassword() {
+  const p = (document.getElementById("newAccPassIn")?.value || "").trim();
+  if (p.length < 4) return toast("Пароль минимум 4 символа!");
+  state.passHash = hashPass(p, state.fbKey); state.authed = true;
+  saveState(false); await pushCloud(false); closeModal(); renderProfileBadge();
+  toast("🔒 Пароль сохранён в облаке!");
+}
+function autoFillRegKey(name) {
+  const clean = translitRu(name);
+  const el = document.getElementById("regKeyIn");
+  if (el && clean.length >= 2) el.value = clean;
+}
+function resetRuntimeForAccountSwitch() {
+  clearTimeout(syncTimer); syncTimer = null;
+  if (miningOn) toggleMining(true);
+  lastCloudPullSig = ""; lastLocalWrite = 0; selNftUid = undefined; upTarget = null; activeCase = null; upCustomTarget = false;
+  caseBusy = false; upBusy = false; wheelSpin = false; poBusy = false;
+  plinkoBalls = []; mines.active = false; mines.open.clear(); mines.bombs.clear(); bj.active = false; bj.busy = false;
+  COINS.forEach(c => { coinHist[c.sym] = []; for (let i = 0; i < 32; i++) coinHist[c.sym].push(c.price * (1 + (Math.random() - 0.5) * 0.015)); });
+}
+function logoutToCleanGuest() {
+  if (isLocked()) return toast("Дождись окончания раунда!");
+  saveState(false); resetRuntimeForAccountSwitch();
+  const freshKey = "u_" + Math.random().toString(36).slice(2, 9);
+  state = makeDefaultState(freshKey, "");
+  state.cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null") || state.cfg;
+  saveState(false);
+  renderAll(); openTgAuthModal("login");
+  toast("Вышел из аккаунта. Войди или создай новый!");
+}
+function switchLocalAccount(key) {
+  if (isLocked()) return toast("Дождись окончания раунда!");
+  if (key === state.fbKey) return closeModal();
+  saveState(false); resetRuntimeForAccountSwitch();
+  applyRawToState(localStorage.getItem(accStorageKey(key)), key);
+  state.authed = true; saveState(false); closeModal();
+  if (curGame === "upgrade") setUpPercent(upPercent);
+  renderAll(); pullCloud(false); toast(`Аккаунт: ${myNick()}`);
+}
+function removeAccountFromDevice(key) {
+  if (key === state.fbKey) return toast("Нельзя удалить активный — сначала выйди");
+  if (!confirm(`Убрать «${key}» с этого устройства? (В облаке он останется)`)) return;
+  const list = getSavedAccounts().filter(x => x.key !== key);
+  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); localStorage.removeItem(accStorageKey(key));
+  renderAccModalContent(); renderProfileBadge();
+}
+async function createNewAccount(keepCurrentGuest = false) {
+  if (isLocked()) return toast("Дождись окончания раунда!");
+  const name = (document.getElementById("regNameIn").value || "").trim();
+  const key = sanitizeFbKey(document.getElementById("regKeyIn").value).toLowerCase();
+  const pass = (document.getElementById("regPassIn").value || "").trim();
+  if (key.length < 3) return toast("Логин от 3 латинских символов/цифр");
+  if (pass.length < 4) return toast("Придумай пароль (от 4 символов)");
+  const btn = document.getElementById(keepCurrentGuest ? "regKeepBtn" : "regCreateBtn"); if (btn) btn.disabled = true;
+  const url = state.fbUrl || DEFAULT_FB_URL;
   try {
     const r = await fetch(`${url}/users/${encodeURIComponent(key)}.json`), existing = r.ok ? await r.json() : null;
-    if (existing && typeof existing === "object" && (existing.usd !== undefined || existing.pass_hash || existing.tg_profile)) { if (btn) btn.disabled = false; const alt = `${key}_${Math.floor(100 + Math.random() * 900)}`; document.getElementById("regKeyIn").value = alt; return toast(`Ключ занят! Предложен ${alt}`); }
-    saveState(false); resetRuntimeForAccountSwitch(); state = makeDefaultState(key, name || key); state.cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null") || state.cfg; state.passHash = pass ? hashPass(pass, key) : ""; state.authed = true;
-    addTx("Создание аккаунта", "+$100.00", true); saveState(false); await pushCloud(false); closeModal(); if (curGame === "upgrade") setUpPercent(upPercent); renderAll(); spawnConfetti(32); toast(`Создан ${myNick()} (+$100.00)!`);
+    if (existing && typeof existing === "object" && (existing.usd !== undefined || existing.pass_hash || existing.tg_profile)) {
+      if (btn) btn.disabled = false;
+      const alt = `${key}_${Math.floor(100 + Math.random() * 900)}`;
+      document.getElementById("regKeyIn").value = alt;
+      return toast(`Логин «${key}» занят! Попробуй ${alt}`);
+    }
+    const oldGuestState = keepCurrentGuest ? JSON.parse(JSON.stringify(state)) : null;
+    saveState(false); resetRuntimeForAccountSwitch();
+    if (oldGuestState) {
+      applyRawToState(oldGuestState, key);
+      state.fbKey = key; state.accountName = name || key;
+    } else {
+      state = makeDefaultState(key, name || key);
+      state.cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null") || state.cfg;
+      addTx("Создание аккаунта", "+$100.00", true);
+    }
+    state.passHash = hashPass(pass, key); state.authed = true;
+    saveState(false); await pushCloud(false); closeModal();
+    if (curGame === "upgrade") setUpPercent(upPercent);
+    renderAll(); spawnConfetti(32);
+    toast(`✅ Аккаунт ${myNick()} (${key}) готов!`);
   } catch (e) { if (btn) btn.disabled = false; toast("Ошибка Firebase"); }
 }
 async function loginExistingAccount() {
-  if (isLocked()) return toast("Дождись окончания раунда!"); const key = sanitizeFbKey(document.getElementById("authKeyIn").value), pass = (document.getElementById("authPassIn").value || "").trim();
-  if (!key) return toast("Введи ключ"); const url = state.fbUrl || DEFAULT_FB_URL;
+  if (isLocked()) return toast("Дождись окончания раунда!");
+  const rawIn = (document.getElementById("authKeyIn").value || "").trim();
+  const pass = (document.getElementById("authPassIn").value || "").trim();
+  if (!rawIn) return toast("Введи логин или @username");
+  const btn = document.getElementById("loginBtn"); if (btn) btn.disabled = true;
+  const url = state.fbUrl || DEFAULT_FB_URL;
   try {
-    toast("Проверка..."); const r = await fetch(`${url}/users/${encodeURIComponent(key)}.json`); if (!r.ok) throw 0;
-    const d = await r.json(); if (!d || typeof d !== "object") return toast(`Аккаунт «${key}» не найден`);
-    if (d.pass_hash && hashPass(pass, key) !== d.pass_hash) return toast("Неверный пароль!");
-    saveState(false); resetRuntimeForAccountSwitch(); applyRawToState(localStorage.getItem(accStorageKey(key)), key); state.authed = true; if (d.pass_hash) state.passHash = d.pass_hash; saveState(false); closeModal(); await pullCloud(true); if (curGame === "upgrade") setUpPercent(upPercent); renderAll();
-  } catch (e) { toast("Ошибка входа"); }
+    toast("Поиск аккаунта...");
+    let key = sanitizeFbKey(rawIn);
+    if (rawIn.startsWith("@")) {
+      const u = rawIn.slice(1).toLowerCase();
+      const ru = await fetch(`${url}/tg_users/${encodeURIComponent(u)}.json`);
+      const du = ru.ok ? await ru.json() : null;
+      if (du && du.key) key = sanitizeFbKey(du.key);
+    }
+    if (!key) { if (btn) btn.disabled = false; return toast("Некорректный логин"); }
+    let r = await fetch(`${url}/users/${encodeURIComponent(key)}.json`), d = r.ok ? await r.json() : null;
+    if ((!d || typeof d !== "object") && key !== key.toLowerCase()) {
+      key = key.toLowerCase();
+      r = await fetch(`${url}/users/${encodeURIComponent(key)}.json`);
+      d = r.ok ? await r.json() : null;
+    }
+    if (!d || typeof d !== "object") { if (btn) btn.disabled = false; return toast(`Аккаунт «${key}» не найден`); }
+    if (d.pass_hash && hashPass(pass, key) !== d.pass_hash) { if (btn) btn.disabled = false; return toast("Неверный пароль!"); }
+    saveState(false); resetRuntimeForAccountSwitch();
+    applyRawToState(null, key);
+    state.authed = true;
+    if (d.pass_hash) state.passHash = d.pass_hash;
+    saveState(false); closeModal();
+    await pullCloud(true);
+    if (curGame === "upgrade") setUpPercent(upPercent);
+    renderAll();
+  } catch (e) { if (btn) btn.disabled = false; toast("Ошибка входа"); }
 }
 async function doTgLogin() {
-  if (isLocked()) return toast("Дождись окончания раунда!"); const uRaw = (document.getElementById("authUserIn").value || "").trim().replace(/^@/, "").toLowerCase(), code = (document.getElementById("authCodeIn").value || "").trim(), keyIn = sanitizeFbKey(document.getElementById("authKeyIn")?.value);
-  const url = state.fbUrl || DEFAULT_FB_URL; let targetKey = keyIn || state.fbKey;
+  if (isLocked()) return toast("Дождись окончания раунда!");
+  const code = (document.getElementById("authCodeIn").value || "").trim();
+  if (!code) return toast("Введи код из .vibe (или войди по логину и паролю выше)");
+  const url = state.fbUrl || DEFAULT_FB_URL;
   try {
-    toast("Синхронизация с Telegram...");
-    if (code) { const r = await fetch(`${url}/tg_codes/${encodeURIComponent(code)}.json`), d = r.ok ? await r.json() : null; if (d && d.key) targetKey = sanitizeFbKey(d.key) || targetKey; }
-    else if (uRaw) { const r = await fetch(`${url}/tg_users/${encodeURIComponent(uRaw)}.json`), d = r.ok ? await r.json() : null; if (d && d.key) targetKey = sanitizeFbKey(d.key) || targetKey; }
-    if (targetKey !== state.fbKey) { saveState(false); resetRuntimeForAccountSwitch(); applyRawToState(localStorage.getItem(accStorageKey(targetKey)), targetKey); }
-    state.authed = true; if (uRaw && !state.tgProfile.name) state.tgProfile.username = uRaw; saveState(false); closeModal(); await pullCloud(true);
+    toast("Проверка кода .vibe...");
+    const r = await fetch(`${url}/tg_codes/${encodeURIComponent(code)}.json`), d = r.ok ? await r.json() : null;
+    if (!d || !d.key) return toast("Код не найден или устарел");
+    const targetKey = sanitizeFbKey(d.key);
+    if (!targetKey) return toast("Некорректный ключ в коде");
+    saveState(false); resetRuntimeForAccountSwitch();
+    applyRawToState(null, targetKey);
+    state.authed = true; saveState(false); closeModal();
+    await pullCloud(true);
   } catch (e) { toast("Ошибка подключения к Firebase"); }
 }
 function resetCurrentAccount() {
-  if (isLocked()) return toast("Дождись окончания раунда!"); if (!confirm(`Сбросить прогресс (${myNick()}) до $100.00?`)) return;
+  if (isLocked()) return toast("Дождись окончания раунда!");
+  if (!confirm(`Сбросить прогресс (${myNick()}) до $100.00?`)) return;
   const keepKey = state.fbKey, keepName = state.accountName, keepPass = state.passHash;
   resetRuntimeForAccountSwitch(); state = makeDefaultState(keepKey, keepName); state.passHash = keepPass; state.authed = true; saveState(true); closeModal(); renderAll(); toast("Сброшено до $100.00");
 }
-
 function goTab(idx, fromNav = false) {
   const sameTab = curTabIdx === idx; curTabIdx = idx;
   if (fromNav && sameTab && idx === 4 && document.getElementById("casinoArena").style.display !== "none") {
@@ -2247,40 +2406,47 @@ function bjStand() {
 // ===================== FIREBASE CLOUD SYNC =====================
 function schedulePush() { clearTimeout(syncTimer); syncTimer = setTimeout(() => pushCloud(false), 120); }
 async function pushCloud(notify = false) {
-  const url = state.fbUrl || DEFAULT_FB_URL;
+  const reqKey = state.fbKey, url = state.fbUrl || DEFAULT_FB_URL;
+  if (!reqKey) return;
   try {
     lastLocalWrite = Date.now();
-    const payload = { stars: Math.floor(state.stars), usd: +state.usd.toFixed(2), gifts: state.gifts, hidden_real_ids: state.hiddenRealIds, daily_claims: state.dailyClaims, crypto: state.crypto, rig_level: state.rigLevel, mined_ton: +Number(state.minedTon || 0).toFixed(6), txs: state.txs.slice(0, 30), account_name: state.accountName || "", updated_at: Date.now() };
+    const payload = { stars: Math.floor(state.stars), usd: +state.usd.toFixed(2), gifts: state.gifts, hidden_real_ids: state.hiddenRealIds, deleted_real_ids: state.deletedRealIds || [], daily_claims: state.dailyClaims, crypto: state.crypto, rig_level: state.rigLevel, mined_ton: +Number(state.minedTon || 0).toFixed(6), blocks_found: state.blocksFound || 0, up_heat: state.upHeat || 0, txs: state.txs.slice(0, 30), account_name: state.accountName || "", updated_at: Date.now() };
     if (state.passHash) payload.pass_hash = state.passHash;
-    const res = await fetch(`${url}/users/${encodeURIComponent(state.fbKey)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const res = await fetch(`${url}/users/${encodeURIComponent(reqKey)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     if (!res.ok) throw 0; if (notify) toast("Сохранено!");
   } catch (e) { if (notify) toast("Ошибка Firebase"); }
 }
 async function pullCloud(notify = false) {
-  const startTs = Date.now(); if (!notify && (startTs - lastLocalWrite < 6000 || isLocked())) return;
+  const startTs = Date.now(), reqKey = state.fbKey;
+  if (!reqKey || (!notify && (startTs - lastLocalWrite < 6000 || isLocked()))) return;
   const url = state.fbUrl || DEFAULT_FB_URL;
   try {
-    const res = await fetch(`${url}/users/${state.fbKey}.json`); if (!res.ok) throw 0;
-    const d = await res.json(); if (!notify && (lastLocalWrite > startTs || Date.now() - lastLocalWrite < 4500 || isLocked())) return;
+    const res = await fetch(`${url}/users/${encodeURIComponent(reqKey)}.json`); if (!res.ok) throw 0;
+    const d = await res.json();
+    if (state.fbKey !== reqKey) return;
+    if (!notify && (lastLocalWrite > startTs || Date.now() - lastLocalWrite < 4500 || isLocked())) return;
     if (d && typeof d === "object") {
       const realGifts = [...toArr(d.real_tg_gifts), ...toArr(d.tg_gifts)].filter(g => g && g.title), existingGifts = toArr(d.gifts).filter(g => g && g.title);
-      const pullSig = JSON.stringify({ u: d.updated_at || 0, s: d.stars || 0, usd: d.usd || 0, h: toArr(d.hidden_real_ids).length, p: d.tg_profile?.id || 0, g: existingGifts.length, r: realGifts.length });
+      const pullSig = JSON.stringify({ u: d.updated_at || 0, s: d.stars || 0, usd: d.usd || 0, h: toArr(d.hidden_real_ids).length, del: toArr(d.deleted_real_ids).length, p: d.tg_profile?.id || 0, g: existingGifts.length, r: realGifts.length });
       if (!notify && pullSig === lastCloudPullSig) return; lastCloudPullSig = pullSig;
       if (typeof d.stars === "number") state.stars = d.stars; if (typeof d.usd === "number") state.usd = d.usd;
       if (d.crypto && typeof d.crypto === "object") state.crypto = { ...state.crypto, ...d.crypto };
       if (typeof d.rig_level === "number") state.rigLevel = Math.min(RIGS.length - 1, Math.max(0, d.rig_level));
-      if (typeof d.mined_ton === "number") state.minedTon = d.mined_ton; if (Array.isArray(d.txs)) state.txs = d.txs;
+      if (typeof d.mined_ton === "number") state.minedTon = d.mined_ton;
+      if (typeof d.blocks_found === "number") state.blocksFound = d.blocks_found;
+      if (typeof d.up_heat === "number") state.upHeat = d.up_heat;
+      if (Array.isArray(d.txs)) state.txs = d.txs;
       if (typeof d.account_name === "string" && d.account_name) state.accountName = d.account_name;
       if (typeof d.pass_hash === "string" && d.pass_hash) state.passHash = d.pass_hash;
       if (d.daily_claims && typeof d.daily_claims === "object") state.dailyClaims = { ...state.dailyClaims, ...d.daily_claims };
       state.hiddenRealIds = toArr(d.hidden_real_ids).map(String);
-    state.deletedRealIds = Array.from(new Set([...(state.deletedRealIds || []), ...toArr(d.deleted_real_ids).map(String)]));
-    const delSet = new Set(state.deletedRealIds);
-    if (d.tg_profile && typeof d.tg_profile === "object") { state.tgProfile = { ...state.tgProfile, ...d.tg_profile }; state.authed = true; }
-    const merged = existingGifts.filter(g => (!g.real_id || !delSet.has(String(g.real_id))) && !delSet.has(String(g.uid || "")));
-    realGifts.forEach(rg => {
-      const rid = rg.real_id || rg.uid || (rg.slug ? rg.slug : `real_${rg.gift_id}_${rg.num}`);
-      if (delSet.has(String(rid)) || isRegularRealGift(rg)) return;
+      state.deletedRealIds = Array.from(new Set([...(state.deletedRealIds || []), ...toArr(d.deleted_real_ids).map(String)]));
+      const delSet = new Set(state.deletedRealIds);
+      if (d.tg_profile && typeof d.tg_profile === "object") { state.tgProfile = { ...state.tgProfile, ...d.tg_profile }; state.authed = true; }
+      const merged = existingGifts.filter(g => (!g.real_id || !delSet.has(String(g.real_id))) && !delSet.has(String(g.uid || "")));
+      realGifts.forEach(rg => {
+        const rid = rg.real_id || rg.uid || (rg.slug ? rg.slug : `real_${rg.gift_id}_${rg.num}`);
+        if (delSet.has(String(rid)) || (typeof isRegularRealGift === "function" && isRegularRealGift(rg))) return;
         const idx = merged.findIndex(m => (m.real_id && m.real_id === rid) || (m.uid && m.uid === rg.uid));
         const isHidden = state.hiddenRealIds.includes(String(rid));
         if (idx === -1) merged.push({ ...rg, real_id: rid, loc: isHidden ? "game" : "tg", owner_uid: 0 });
